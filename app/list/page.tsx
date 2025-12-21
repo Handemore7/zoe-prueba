@@ -17,6 +17,7 @@ export default function List() {
     const [inputIncome, setInput] = useState(Number(params.get('income')))
     const [isLoading, setIsLoading] = useState(false)
     const [itemsPerPage, setItemsPerPage] = useState(3)
+    const [sortConfig, setSortConfig] = useState({ key: null, direction: null })
     const modal = useAdvisorModal()
 
     const [state, setState] = useState({
@@ -45,8 +46,21 @@ export default function List() {
 
     const filteredData = useMemo(() => {
         if (state.data === null) return []
-        return [...state.data].filter((user) => user.income >= (inputIncome - 10000) && user.income <= (inputIncome + 10000));
-    }, [state.data, inputIncome])
+        let filtered = [...state.data].filter((user) => user.income >= (inputIncome - 10000) && user.income <= (inputIncome + 10000));
+        
+        if (sortConfig.key) {
+            filtered.sort((a, b) => {
+                const aValue = sortConfig.key === 'name' ? a.name.toLowerCase() : a.income;
+                const bValue = sortConfig.key === 'name' ? b.name.toLowerCase() : b.income;
+                
+                if (aValue < bValue) return sortConfig.direction === 'asc' ? -1 : 1;
+                if (aValue > bValue) return sortConfig.direction === 'asc' ? 1 : -1;
+                return 0;
+            });
+        }
+        
+        return filtered;
+    }, [state.data, inputIncome, sortConfig])
 
     const totalPages = Math.ceil(filteredData.length / itemsPerPage);
     const startIndex = (actualPage - 1) * itemsPerPage;
@@ -64,6 +78,14 @@ export default function List() {
     const handleItemsPerPageChange = (e) => {
         setItemsPerPage(Number(e.target.value));
         setActualPage(1);
+    }
+
+    const handleSort = (key) => {
+        setSortConfig(prev => {
+            if (prev.key !== key) return { key, direction: 'asc' };
+            if (prev.direction === 'asc') return { key, direction: 'desc' };
+            return { key: null, direction: null };
+        });
     }
 
     const getPageNumbers = () => {
@@ -159,8 +181,12 @@ export default function List() {
                             <table className="list__table">
                                 <thead>
                                     <tr className="list__table-header">
-                                        <th>Advisor Name</th>
-                                        <th>Income</th>
+                                        <th onClick={() => handleSort('name')} style={{ cursor: 'pointer' }}>
+                                            Advisor Name {sortConfig.key === 'name' && (sortConfig.direction === 'asc' ? '↑' : '↓')}
+                                        </th>
+                                        <th onClick={() => handleSort('income')} style={{ cursor: 'pointer' }}>
+                                            Income {sortConfig.key === 'income' && (sortConfig.direction === 'asc' ? '↑' : '↓')}
+                                        </th>
                                         <th></th>
                                     </tr>
                                 </thead>
@@ -206,7 +232,6 @@ export default function List() {
                                 ))}
                                 <button className="list__page-btn list__page-btn--next" onClick={handleNextPage} disabled={actualPage === totalPages}>
                                     <Image src={chevronIcon} alt="chevron nav for previous page" />
-
                                 </button>
                             </div>
                             <div className="list__itemsPerPage">
