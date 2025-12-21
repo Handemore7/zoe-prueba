@@ -87,13 +87,13 @@
 }
 
 .button--delete {
-    background: #ef4444;
+    background: var(--color-text-red);
     color: white;
     border: none;
 }
 
 .button--delete:hover {
-    background: #dc2626;
+    background: #f54646;
 }
 
 .button--edit {
@@ -103,8 +103,7 @@
 }
 
 .button--edit:hover {
-    background: var(--color-blue-primary);
-    color: white;
+    background: #dfe6ff;
 }
 
 .card__body {
