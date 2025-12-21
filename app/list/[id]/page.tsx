@@ -9,7 +9,7 @@ import locationIcon from "@/public/assets/utils-location.svg"
 import portfolioIcon from "@/public/assets/utils-portfolio.svg"
 import trashIcon from "@/public/assets/utils-delete.svg"
 import editIcon from "@/public/assets/utils-edit.svg"
-
+import '@/app/list/[id]/card.css'
 
 export default function AdvisorDetail() {
     const params = useParams();

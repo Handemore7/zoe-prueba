@@ -56,9 +56,9 @@ export default function HomePage() {
           <p className="homepage__subtitle">Search by income to find your advisors.</p>
         </div>
         <div className="homepage__input">
-          <p className="homepage__input__label">Current income</p>
+          <label className="input__text-label">Current income</label>
           <input
-            className="homepage__input__field"
+            className="input__text"
             type="text"
             value={formatNumber(inputSearch)}
             onChange={(e) => validateInput(e)}
