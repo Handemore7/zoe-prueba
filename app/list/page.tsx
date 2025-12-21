@@ -3,7 +3,7 @@ import Link from "next/link"
 import { useSearchParams } from "next/navigation"
 import { useEffect, useMemo, useState } from "react"
 import { useAdvisorModal } from "@/hooks/useAdvisorModal"
-import { AdvisorModal } from "@/components/AdvisorModal"
+import { AdvisorModal } from "@/components/Modal edit-create/AdvisorModal"
 import Image from "next/image"
 import addIcon from '@/public/assets/utils-add.svg'
 import chevronIcon from '@/public/assets/utils-chevron-right.svg'
@@ -18,6 +18,7 @@ export default function List() {
     const [isLoading, setIsLoading] = useState(false)
     const [itemsPerPage, setItemsPerPage] = useState(3)
     const [sortConfig, setSortConfig] = useState({ key: null, direction: null })
+    const [searchQuery, setSearchQuery] = useState('')
     const modal = useAdvisorModal()
 
     const [state, setState] = useState({
@@ -46,21 +47,31 @@ export default function List() {
 
     const filteredData = useMemo(() => {
         if (state.data === null) return []
-        let filtered = [...state.data].filter((user) => user.income >= (inputIncome - 10000) && user.income <= (inputIncome + 10000));
-        
+        let filtered = [...state.data];
+
+        if (inputIncome) {
+            filtered = filtered.filter((user) => user.income >= (inputIncome - 10000) && user.income <= (inputIncome + 10000));
+        }
+
+        if (searchQuery) {
+            filtered = filtered.filter((user) =>
+                user.name.toLowerCase().includes(searchQuery.toLowerCase())
+            );
+        }
+
         if (sortConfig.key) {
             filtered.sort((a, b) => {
                 const aValue = sortConfig.key === 'name' ? a.name.toLowerCase() : a.income;
                 const bValue = sortConfig.key === 'name' ? b.name.toLowerCase() : b.income;
-                
+
                 if (aValue < bValue) return sortConfig.direction === 'asc' ? -1 : 1;
                 if (aValue > bValue) return sortConfig.direction === 'asc' ? 1 : -1;
                 return 0;
             });
         }
-        
+
         return filtered;
-    }, [state.data, inputIncome, sortConfig])
+    }, [state.data, inputIncome, searchQuery, sortConfig])
 
     const totalPages = Math.ceil(filteredData.length / itemsPerPage);
     const startIndex = (actualPage - 1) * itemsPerPage;
@@ -77,6 +88,17 @@ export default function List() {
 
     const handleItemsPerPageChange = (e) => {
         setItemsPerPage(Number(e.target.value));
+        setActualPage(1);
+    }
+
+    const handleSearchChange = (e) => {
+        setSearchQuery(e.target.value);
+        setActualPage(1);
+    }
+
+    const handleIncomeChange = (e) => {
+        const value = e.target.value;
+        setInput(value ? Number(value) : 0);
         setActualPage(1);
     }
 
@@ -150,12 +172,12 @@ export default function List() {
         }
     }
 
-    if (inputIncome.toString().length != 5) {
+    /* if (inputIncome && inputIncome.toString().length != 5) {
         return <div>
             <p>El ingreso debe ser un numero de 5 digitos</p>
             <Link href="/">Volver a la busqueda</Link>
         </div>
-    }
+    } */
 
     return (
         <div className="list">
@@ -174,7 +196,26 @@ export default function List() {
                     <div className="list__card">
                         <div className="list__card-header">
                             <strong>Advisors Found</strong>
-                            <input type="text" name="" id="" placeholder="Search..." />
+                            <div>
+                                <div>
+                                    <label>Search by income:</label>
+                                    <input
+                                        type="number"
+                                        value={inputIncome || ''}
+                                        onChange={handleIncomeChange}
+                                        placeholder="Income..."
+                                    />
+                                </div>
+                                <div>
+                                    <label>Search by name:</label>
+                                    <input
+                                        type="text"
+                                        value={searchQuery}
+                                        onChange={handleSearchChange}
+                                        placeholder="Search..."
+                                    />
+                                </div>
+                            </div>
                         </div>
 
                         <div className="list__table-wrap">
@@ -199,7 +240,10 @@ export default function List() {
                                                     <p>{user.name}</p>
                                                 </Link>
                                             </td>
-                                            <td>{Number(user.income).toLocaleString('en-US', { style: 'currency', currency: 'USD' })}</td>
+                                            <td>{
+                                                user.income ? Number(user.income).toLocaleString('en-US', { style: 'currency', currency: 'USD' }) : 'Income not available'
+
+                                            }</td>
                                             {/* <td>
                                                 <div className="list__actions">
                                                     <button className="list__edit-btn" onClick={() => handleEditAdvisor(user)}>Editar</button>
