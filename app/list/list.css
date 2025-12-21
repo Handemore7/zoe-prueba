@@ -1,0 +1,275 @@
+.list {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    padding: 24px;
+}
+
+.list__inner {
+    width: 100%;
+    max-width: 1100px;
+}
+
+.list__header {
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    margin-bottom: 16px;
+}
+
+.list__header h1 {
+    color: var(--color-text-gray);
+    font-size: 1.8rem;
+    font-weight: 700;
+    margin-bottom: 12px;
+}
+
+.list__header button {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.list__card {
+    background: var(--color-text-white);
+    border: 1px solid var(--color-gray-light);
+    border-radius: 8px;
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+}
+
+.list__card-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--color-gray-light);
+    display: flex;
+    flex-direction: column;
+    padding: 4px;
+    justify-content: space-between;
+    align-items: center;
+    background: #fff;
+}
+
+.list__card-header-title {
+    display: none;
+}
+
+.list__filters {
+    display: flex;
+    flex-direction: row-reverse;
+    gap: 16px;
+    padding: 6px 12px;
+}
+
+.list__filters div {
+    display: flex;
+    flex-direction: column;
+}
+
+.list__table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.list__table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 1rem;
+    table-layout: fixed;
+}
+
+.list__table-header {
+    background-color: #F7F7F7;
+}
+
+.list__table th,
+.list__table td {
+    text-align: left;
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--color-gray-light);
+    color: var(--color-text-gray);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.list__table-header-cell--name,
+.list__table-cell--name {
+    width: 60%;
+}
+
+.list__table-header-cell--income,
+.list__table-cell--income {
+    width: 40%;
+}
+
+.list__table-link {
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: inherit;
+    text-decoration: none;
+}
+
+.list__table-link:hover {
+    text-decoration: underline;
+}
+
+.list__table thead th {
+    background: var(--color-background);
+    color: var(--color-text-gray);
+    font-weight: 600;
+}
+
+.list__table-header-cell {
+    cursor: pointer;
+}
+
+.list__actions {
+    display: flex;
+    gap: 8px;
+}
+
+.list__edit-btn {
+    background: transparent;
+    border: 1px solid var(--color-blue-primary);
+    color: var(--color-blue-primary);
+    padding: 6px 10px;
+    border-radius: 6px;
+}
+
+.list__footer {
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    align-items: center;
+    padding: 12px 20px;
+    background: var(--color-background);
+    height: 90px;
+}
+
+.list__quantity {
+    position: absolute;
+    left: 20px;
+    bottom: 10px;
+    font-size: 0.9rem;
+}
+
+.list__pagination {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.list__itemsPerPage {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    position: absolute;
+    bottom: 6px;
+    right: 20px;
+    color: var(--color-text-gray);
+    font-size: 0.9rem;
+}
+
+.list__page-btn {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 6px;
+    border: 1px solid var(--color-gray-light);
+    background: var(--color-background);
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.list__page-btn:hover:not(:disabled) {
+    background: var(--color-blue-primary);
+    color: white;
+    border-color: var(--color-blue-primary);
+}
+
+.list__page-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.list__page-btn--active {
+    background: var(--color-blue-primary);
+    color: white;
+    border-color: var(--color-blue-primary);
+}
+
+.list__page-btn--prev {
+    transform: rotate(180deg);
+    border: none;
+    border: 1px solid var(--color-gray-light);
+    user-select: none;
+}
+
+.list__page-btn--prev:hover:not(:disabled) {
+    background-color: #F7F7F7;
+    border: 1px solid var(--color-gray-light);
+    transition: all 0.5s ease-in-out;
+}
+
+.list__page-btn--next {
+    border: none;
+    user-select: none;
+}
+
+.list__page-btn--next:hover:not(:disabled) {
+    background-color: #F7F7F7;
+    border: 1px solid var(--color-gray-light);
+    transition: all 0.5s ease-in-out;
+}
+
+.list__ellipsis {
+    padding: 0 4px;
+    color: var(--color-text-gray);
+}
+
+.list__itemsPerPage-select {
+    border: 1px solid var(--color-gray-light);
+    padding: 2px 4px;
+    border-radius: 4px;
+    margin-left: 8px;
+}
+
+
+@media (min-width: 768px) {
+
+    .list__card-header-title {
+        display: flex;
+    }
+
+    .list__header {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .list__header button {
+        width: auto;
+    }
+
+    .list__card-header {
+        flex-direction: row;
+        padding: 12px 20px;
+    }
+
+    .list__footer {
+        height: auto;
+    }
+
+    .list__quantity {
+        bottom: 20px;
+    }
+
+    .list__itemsPerPage {
+        bottom: 16px;
+    }
+}

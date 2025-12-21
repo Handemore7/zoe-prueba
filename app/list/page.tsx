@@ -91,6 +91,7 @@ export default function List() {
         return filtered;
     }, [state.data, inputIncome, searchQuery, sortConfig])
 
+    /* Pagination logic */
     const totalPages = Math.ceil(filteredData.length / itemsPerPage);
     const startIndex = (actualPage - 1) * itemsPerPage;
     const endIndex = startIndex + itemsPerPage;
@@ -201,7 +202,7 @@ export default function List() {
         <div className="list">
             <div className="list__inner">
                 <div className="list__header">
-                    <h1>Advisors</h1>
+                    <h1>Advisors ({filteredData.length})</h1>
                     <button className="button list__add-btn" onClick={() => modal.openCreate()}>
                         <Image src={addIcon} alt="Add Icon" />
                         Add New Advisor
@@ -213,11 +214,12 @@ export default function List() {
                 {state.status === 'success' && (
                     <div className="list__card">
                         <div className="list__card-header">
-                            <strong>Advisors Found</strong>
-                            <div>
+                            <strong className="list__card-header-title">Advisors Found</strong>
+                            <div className="list__filters">
                                 <div>
-                                    <label>Search by income:</label>
+                                    <label className="input__text-label">Search by income:</label>
                                     <input
+                                        className="input__text"
                                         type="number"
                                         value={inputIncome || ''}
                                         onChange={handleIncomeChange}
@@ -225,8 +227,9 @@ export default function List() {
                                     />
                                 </div>
                                 <div>
-                                    <label>Search by name:</label>
+                                    <label className="input__text-label">Search by name:</label>
                                     <input
+                                        className="input__text"
                                         type="text"
                                         value={searchQuery}
                                         onChange={handleSearchChange}
@@ -240,33 +243,25 @@ export default function List() {
                             <table className="list__table">
                                 <thead>
                                     <tr className="list__table-header">
-                                        <th onClick={() => handleSort('name')} style={{ cursor: 'pointer' }}>
+                                        <th className="list__table-header-cell list__table-header-cell--name" onClick={() => handleSort('name')}>
                                             Advisor Name {sortConfig.key === 'name' && (sortConfig.direction === 'asc' ? '↑' : '↓')}
                                         </th>
-                                        <th onClick={() => handleSort('income')} style={{ cursor: 'pointer' }}>
+                                        <th className="list__table-header-cell list__table-header-cell--income" onClick={() => handleSort('income')}>
                                             Income {sortConfig.key === 'income' && (sortConfig.direction === 'asc' ? '↑' : '↓')}
                                         </th>
-                                        <th></th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    {/* added index as key to prevent warning when using db placeholder with duplicated items*/}
                                     {paginatedData.map((user, index) => (
                                         <tr key={`${user.id}-${index}`}>
-                                            <td>
-                                                <Link href={`/list/${user.id}`}>
-                                                    <p>{user.name}</p>
+                                            <td className="list__table-cell--name">
+                                                <Link href={`/list/${user.id}`} className="list__table-link">
+                                                    {user.name}
                                                 </Link>
                                             </td>
-                                            <td>{
-                                                user.income ? Number(user.income).toLocaleString('en-US', { style: 'currency', currency: 'USD' }) : 'Income not available'
-
-                                            }</td>
-                                            {/* <td>
-                                                <div className="list__actions">
-                                                    <button className="list__edit-btn" onClick={() => handleEditAdvisor(user)}>Editar</button>
-                                                </div>
-                                            </td> */}
+                                            <td className="list__table-cell--income">
+                                                {user.income ? Number(user.income).toLocaleString('en-US', { style: 'currency', currency: 'USD' }) : 'Not available'}
+                                            </td>
                                         </tr>
                                     ))}
                                 </tbody>
@@ -274,7 +269,6 @@ export default function List() {
                         </div>
 
                         <div className="list__footer">
-                            <div className="list__quantity">{filteredData.length} of {state.data.length} Advisors</div>
                             <div className="list__pagination">
                                 <button className="list__page-btn list__page-btn--prev" onClick={handlePrevPage} disabled={actualPage === 1}>
                                     <Image src={chevronIcon} alt="chevron nav for previous page" />
@@ -296,9 +290,14 @@ export default function List() {
                                     <Image src={chevronIcon} alt="chevron nav for previous page" />
                                 </button>
                             </div>
+                            <div className="list__quantity">{filteredData.length} of {state.data.length} Advisors</div>
                             <div className="list__itemsPerPage">
                                 <p>Advisors per page:</p>
-                                <select value={itemsPerPage} onChange={handleItemsPerPageChange}>
+                                <select
+                                    className="list__itemsPerPage-select"
+                                    value={itemsPerPage}
+                                    onChange={handleItemsPerPageChange}
+                                >
                                     <option value={3}>3</option>
                                     <option value={5}>5</option>
                                     <option value={10}>10</option>
