@@ -18,6 +18,8 @@
   flex-direction: column;
   justify-content: center;
   align-items: center;
+  padding-top: var(--nav-height); /* reserve space for fixed navbar */
+  min-height: calc(100dvh - var(--nav-height));
 }
 
 .button {

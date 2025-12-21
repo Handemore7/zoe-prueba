@@ -3,6 +3,7 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import Image from "next/image"
 import zoeLogo from '@/public/assets/zoe-logo.png'
+import '@/components/NavBar/navbar.css'
 
 export default function Navbar() {
   const pathname = usePathname()
