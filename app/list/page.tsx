@@ -1,14 +1,23 @@
 "use client"
 import Link from "next/link"
-import { useParams, useSearchParams } from "next/navigation"
+import { useSearchParams } from "next/navigation"
 import { useEffect, useMemo, useState } from "react"
+import { useAdvisorModal } from "@/hooks/useAdvisorModal"
+import { AdvisorModal } from "@/components/AdvisorModal"
+import Image from "next/image"
+import addIcon from '@/public/assets/utils-add.svg'
+import chevronIcon from '@/public/assets/utils-chevron-right.svg'
+import '@/app/list/list.css'
 
-const ITEMS_PER_PAGE = 3; // number of advisors per page
+const ITEMS_PER_PAGE = 3
 
 export default function List() {
     const params = useSearchParams()
     const [actualPage, setActualPage] = useState(1)
     const [inputIncome, setInput] = useState(Number(params.get('income')))
+    const [isLoading, setIsLoading] = useState(false)
+    const [itemsPerPage, setItemsPerPage] = useState(3)
+    const modal = useAdvisorModal()
 
     const [state, setState] = useState({
         status: 'loading',
@@ -39,9 +48,9 @@ export default function List() {
         return [...state.data].filter((user) => user.income >= (inputIncome - 10000) && user.income <= (inputIncome + 10000));
     }, [state.data, inputIncome])
 
-    const totalPages = Math.ceil(filteredData.length / ITEMS_PER_PAGE);
-    const startIndex = (actualPage - 1) * ITEMS_PER_PAGE;
-    const endIndex = startIndex + ITEMS_PER_PAGE;
+    const totalPages = Math.ceil(filteredData.length / itemsPerPage);
+    const startIndex = (actualPage - 1) * itemsPerPage;
+    const endIndex = startIndex + itemsPerPage;
     const paginatedData = filteredData.slice(startIndex, endIndex);
 
     const handleNextPage = () => {
@@ -52,33 +61,71 @@ export default function List() {
         setActualPage(prev => Math.max(prev - 1, 1));
     }
 
-    const handleCreateAdvisor = () => {
-        fetch('http://localhost:3001/advisor', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-                "name": "John Doe 333",
-                "avatar": "https://via.placeholder.com/150",
-                "email": "john.doe@zoefin.com",
-                "phone": "123-456-7890",
-                "address": "123 Main St, San Francisco, CA 94101",
-                "income": 12000
-            })
-        }).then((res) => res.json())
-            .then((data) => {
-                setState((prevState) => {
-                    return {
-                        status: prevState.status,
-                        data: [...prevState.data, data],
-                        error: prevState.error
-                    }
-                })
-            }).catch((error) => {
-                console.log(error);
+    const handleItemsPerPageChange = (e) => {
+        setItemsPerPage(Number(e.target.value));
+        setActualPage(1);
+    }
 
+    const getPageNumbers = () => {
+        const pages = [];
+
+        if (totalPages <= 6) {
+            for (let i = 1; i <= totalPages; i++) {
+                pages.push(i);
+            }
+        } else {
+            if (actualPage <= 3) {
+                pages.push(1, 2, 3, 4, '...', totalPages);
+            } else if (actualPage >= totalPages - 2) {
+                pages.push(1, '...', totalPages - 3, totalPages - 2, totalPages - 1, totalPages);
+            } else {
+                pages.push(1, '...', actualPage - 1, actualPage, actualPage + 1, '...', totalPages);
+            }
+        }
+
+        return pages;
+    }
+
+    const handleEditAdvisor = (advisor) => {
+        modal.openEdit(advisor)
+    }
+
+    const handleSubmitModal = async (formData) => {
+        setIsLoading(true)
+        try {
+            const method = modal.mode === 'create' ? 'POST' : 'PUT'
+            const url = modal.mode === 'create'
+                ? 'http://localhost:3001/advisor'
+                : `http://localhost:3001/advisor/${formData.id}`
+
+            const response = await fetch(url, {
+                method: method,
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(formData)
             })
+
+            if (response.ok) {
+                const data = await response.json()
+
+                if (modal.mode === 'create') {
+                    setState((prevState) => ({
+                        ...prevState,
+                        data: [...prevState.data, data]
+                    }))
+                } else {
+                    setState((prevState) => ({
+                        ...prevState,
+                        data: prevState.data.map(item => item.id === data.id ? data : item)
+                    }))
+                }
+
+                modal.close()
+            }
+        } catch (error) {
+            console.error('Error al guardar advisor:', error)
+        } finally {
+            setIsLoading(false)
+        }
     }
 
     if (inputIncome.toString().length != 5) {
@@ -89,38 +136,100 @@ export default function List() {
     }
 
     return (
-        <div>
-            {
-                state.status === 'loading' &&
-                <p>loading</p>
-            }
-            {
-                state.status === 'success' &&
-                <div>
-                    {
-                        paginatedData.map((user) => (
-                            <div key={user.id}>
-                                <Link href={`/list/${user.id}`}>
-                                    <div>
-                                        <p>{user.name}</p>
-                                        <p>{user.income}</p>
-                                    </div>
-                                </Link>
-                            </div>
-                        ))
-                    }
-                    <button onClick={handlePrevPage} disabled={actualPage === 1}>-</button>
-                    <p>pagina actual:{actualPage}</p>
-                    <button onClick={handleNextPage} disabled={actualPage === totalPages}>+</button>
-                    <p>paginas totales:{totalPages}</p>
-                    <p>usuarios:{filteredData.length}</p>
+        <div className="list">
+            <div className="list__inner">
+                <div className="list__header">
+                    <h1>Advisors</h1>
+                    <button className="button list__add-btn" onClick={() => modal.openCreate()}>
+                        <Image src={addIcon} alt="Add Icon" />
+                        Add New Advisor
+                    </button>
                 </div>
-            }
-            <div>
-                <p>Create a new advisor</p>
-                <button onClick={handleCreateAdvisor}>
-                    Create
-                </button>
+
+                {state.status === 'loading' && <p>loading</p>}
+
+                {state.status === 'success' && (
+                    <div className="list__card">
+                        <div className="list__card-header">
+                            <strong>Advisors Found</strong>
+                            <input type="text" name="" id="" placeholder="Search..." />
+                        </div>
+
+                        <div className="list__table-wrap">
+                            <table className="list__table">
+                                <thead>
+                                    <tr className="list__table-header">
+                                        <th>Advisor Name</th>
+                                        <th>Income</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {/* added index as key to prevent warning when using db placeholder with duplicated items*/}
+                                    {paginatedData.map((user, index) => (
+                                        <tr key={`${user.id}-${index}`}>
+                                            <td>
+                                                <Link href={`/list/${user.id}`}>
+                                                    <p>{user.name}</p>
+                                                </Link>
+                                            </td>
+                                            <td>{Number(user.income).toLocaleString('en-US', { style: 'currency', currency: 'USD' })}</td>
+                                            {/* <td>
+                                                <div className="list__actions">
+                                                    <button className="list__edit-btn" onClick={() => handleEditAdvisor(user)}>Editar</button>
+                                                </div>
+                                            </td> */}
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div className="list__footer">
+                            <div className="list__quantity">{filteredData.length} of {state.data.length} Advisors</div>
+                            <div className="list__pagination">
+                                <button className="list__page-btn list__page-btn--prev" onClick={handlePrevPage} disabled={actualPage === 1}>
+                                    <Image src={chevronIcon} alt="chevron nav for previous page" />
+                                </button>
+                                {getPageNumbers().map((page, index) => (
+                                    page === '...' ? (
+                                        <span key={`ellipsis-${index}`} className="list__ellipsis">...</span>
+                                    ) : (
+                                        <button
+                                            key={page}
+                                            className={`list__page-btn ${actualPage === page ? 'list__page-btn--active' : ''}`}
+                                            onClick={() => setActualPage(page)}
+                                        >
+                                            {page}
+                                        </button>
+                                    )
+                                ))}
+                                <button className="list__page-btn list__page-btn--next" onClick={handleNextPage} disabled={actualPage === totalPages}>
+                                    <Image src={chevronIcon} alt="chevron nav for previous page" />
+
+                                </button>
+                            </div>
+                            <div className="list__itemsPerPage">
+                                <p>Advisors per page:</p>
+                                <select value={itemsPerPage} onChange={handleItemsPerPageChange}>
+                                    <option value={3}>3</option>
+                                    <option value={5}>5</option>
+                                    <option value={10}>10</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                )}
+
+                <AdvisorModal
+                    isOpen={modal.isOpen}
+                    mode={modal.mode}
+                    formData={modal.formData}
+                    onClose={modal.close}
+                    onSubmit={handleSubmitModal}
+                    updateField={modal.updateField}
+                    isLoading={isLoading}
+                />
             </div>
         </div>
     )
