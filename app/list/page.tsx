@@ -1,6 +1,6 @@
 "use client"
 import Link from "next/link"
-import { useSearchParams } from "next/navigation"
+import { useSearchParams, useRouter } from "next/navigation"
 import { useEffect, useMemo, useState } from "react"
 import { useAdvisorModal } from "@/hooks/useAdvisorModal"
 import { AdvisorModal } from "@/components/Modal edit-create/AdvisorModal"
@@ -13,12 +13,16 @@ const ITEMS_PER_PAGE = 3
 
 export default function List() {
     const params = useSearchParams()
-    const [actualPage, setActualPage] = useState(1)
-    const [inputIncome, setInput] = useState(Number(params.get('income')))
+    const router = useRouter()
+    const [actualPage, setActualPage] = useState(Number(params.get('page')) || 1)
+    const [inputIncome, setInput] = useState(Number(params.get('income')) || 0)
     const [isLoading, setIsLoading] = useState(false)
-    const [itemsPerPage, setItemsPerPage] = useState(3)
-    const [sortConfig, setSortConfig] = useState({ key: null, direction: null })
-    const [searchQuery, setSearchQuery] = useState('')
+    const [itemsPerPage, setItemsPerPage] = useState(Number(params.get('perPage')) || 3)
+    const [sortConfig, setSortConfig] = useState({
+        key: params.get('sortKey') || null,
+        direction: params.get('sortDir') || null
+    })
+    const [searchQuery, setSearchQuery] = useState(params.get('search') || '')
     const modal = useAdvisorModal()
 
     const [state, setState] = useState({
@@ -44,6 +48,20 @@ export default function List() {
                 })
             })
     }, [])
+
+    useEffect(() => {
+        const urlParams = new URLSearchParams()
+        if (inputIncome) urlParams.set('income', inputIncome.toString())
+        if (searchQuery) urlParams.set('search', searchQuery)
+        if (actualPage > 1) urlParams.set('page', actualPage.toString())
+        if (itemsPerPage !== 3) urlParams.set('perPage', itemsPerPage.toString())
+        if (sortConfig.key) {
+            urlParams.set('sortKey', sortConfig.key)
+            urlParams.set('sortDir', sortConfig.direction)
+        }
+
+        router.replace(`/list?${urlParams.toString()}`, { scroll: false })
+    }, [inputIncome, searchQuery, actualPage, itemsPerPage, sortConfig, router])
 
     const filteredData = useMemo(() => {
         if (state.data === null) return []
