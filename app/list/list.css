@@ -93,6 +93,18 @@
     text-overflow: ellipsis;
 }
 
+.list__table-header-cell {
+    cursor: pointer;
+}
+
+.list__table-header-cell div{
+    display: flex;
+    flex-direction: row;
+    gap: 8px;
+    align-items: ce
+    ;
+}
+
 .list__table-header-cell--name,
 .list__table-cell--name {
     width: 60%;
@@ -101,6 +113,10 @@
 .list__table-header-cell--income,
 .list__table-cell--income {
     width: 40%;
+}
+
+.list__table-sort-icon--desc {
+    transform: rotate(180deg);
 }
 
 .list__table-link {
@@ -122,9 +138,6 @@
     font-weight: 600;
 }
 
-.list__table-header-cell {
-    cursor: pointer;
-}
 
 .list__actions {
     display: flex;

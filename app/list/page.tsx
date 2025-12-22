@@ -7,6 +7,8 @@ import { AdvisorModal } from "@/components/Modal edit-create/AdvisorModal"
 import Image from "next/image"
 import addIcon from '@/public/assets/utils-add.svg'
 import chevronIcon from '@/public/assets/utils-chevron-right.svg'
+import sortDefault from '@/public/assets/utils-sort.svg'
+import sortDown from '@/public/assets/utils-sortDown.svg'
 import '@/app/list/list.css'
 
 const ITEMS_PER_PAGE = 3
@@ -249,10 +251,36 @@ export default function List() {
                                             <thead>
                                                 <tr className="list__table-header">
                                                     <th className="list__table-header-cell list__table-header-cell--name" onClick={() => handleSort('name')}>
-                                                        Advisor Name {sortConfig.key === 'name' && (sortConfig.direction === 'asc' ? '↑' : '↓')}
+                                                        <div>
+                                                            Advisor Name
+                                                            {
+                                                                sortConfig.key === 'name' ? (
+                                                                    sortConfig.direction === 'asc' ? (
+                                                                        <Image src={sortDown} alt="name chevron sort up icon" className="list__table-sort-icon list__table-sort-icon--desc" />
+                                                                    ) : (
+                                                                        <Image src={sortDown} alt="name chevron sort down icon" className="list__table-sort-icon list__table-sort-icon--asc" />
+                                                                    )
+                                                                ) : (
+                                                                    <Image src={sortDefault} alt="name chevron sort icon" className="list__table-sort-icon" />
+                                                                )
+                                                            }
+                                                        </div>
                                                     </th>
                                                     <th className="list__table-header-cell list__table-header-cell--income" onClick={() => handleSort('income')}>
-                                                        Income {sortConfig.key === 'income' && (sortConfig.direction === 'asc' ? '↑' : '↓')}
+                                                        <div>
+                                                            Income
+                                                            {
+                                                                sortConfig.key === 'income' ? (
+                                                                    sortConfig.direction === 'asc' ? (
+                                                                        <Image src={sortDown} alt="income chevron sort up icon" className="list__table-sort-icon list__table-sort-icon--desc" />
+                                                                    ) : (
+                                                                        <Image src={sortDown} alt="income chevron sort down icon" className="list__table-sort-icon list__table-sort-icon--asc" />
+                                                                    )
+                                                                ) : (
+                                                                    <Image src={sortDefault} alt="income chevron sort icon" className="list__table-sort-icon" />
+                                                                )
+                                                            }
+                                                        </div>
                                                     </th>
                                                 </tr>
                                             </thead>
@@ -293,7 +321,7 @@ export default function List() {
                                                     <Image src={chevronIcon} alt="chevron nav for previous page" />
                                                 </button>
                                             </div>
-                                            <div className="list__quantity">{paginatedData.length} of {state.data.length} Advisors</div>
+                                            <div className="list__quantity">{paginatedData.length} of {filteredData.length} Advisors</div>
                                             <div className="list__itemsPerPage">
                                                 <p>Advisors per page:</p>
                                                 <select
