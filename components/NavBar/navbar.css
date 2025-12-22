@@ -14,12 +14,6 @@
     align-items: center;
 }
 
-.site-nav__brand a {
-    font-weight: 700;
-    color: var(--color-blue-primary);
-    text-decoration: none;
-}
-
 .site-nav__brand__logo {
     height: 40px;
     width: auto;

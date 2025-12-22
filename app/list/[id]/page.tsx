@@ -22,7 +22,7 @@ export default function AdvisorDetail() {
     const modal = useAdvisorModal();
 
     useEffect(() => {
-        fetch(`http://localhost:3001/advisor/${params.id}`)
+        fetch(`http://localhost:3001/advisor/${params.id}`) //hardcoded URL for local testing
             .then((res) => res.json())
             .then((data) => {
                 setUserData(data)
@@ -49,7 +49,7 @@ export default function AdvisorDetail() {
 
             if (response.ok) {
                 setShowDeleteSuccess(true)
-                
+
                 setTimeout(() => {
                     router.push('/list')
                 }, 2000)
@@ -81,7 +81,7 @@ export default function AdvisorDetail() {
                 setUserData(updatedData)
                 setIsLoading(false)
                 setShowSuccess(true)
-                
+
                 setTimeout(() => {
                     setShowSuccess(false)
                     modal.close()
@@ -129,8 +129,8 @@ export default function AdvisorDetail() {
                         </div>
                     </div>
                     <div className="card__actions">
-                        <button 
-                            onClick={handleDeleteUser} 
+                        <button
+                            onClick={handleDeleteUser}
                             className={`button button--delete ${showDeleteConfirm ? 'button--delete-confirm' : ''}`}
                         >
                             <Image src={trashIcon} alt="Trash icon" width={16} height={16} />

@@ -13,8 +13,6 @@ import editIcon from '@/public/assets/utils-edit.svg'
 import deleteIcon from '@/public/assets/utils-delete.svg'
 import '@/app/list/list.css'
 
-const ITEMS_PER_PAGE = 3
-
 export default function List() {
     const params = useSearchParams()
     const router = useRouter()
@@ -39,7 +37,7 @@ export default function List() {
     })
 
     useEffect(() => {
-        fetch('http://localhost:3001/advisor')
+        fetch('http://localhost:3001/advisor') //hardcoded URL for local testing
             .then((res) => res.json())
             .then((data) => {
                 setState({
@@ -241,19 +239,12 @@ export default function List() {
         }
     }
 
-    /* if (inputIncome && inputIncome.toString().length != 5) {
-        return <div>
-            <p>El ingreso debe ser un numero de 5 digitos</p>
-            <Link href="/">Volver a la busqueda</Link>
-        </div>
-    } */
-
     return (
         <div className="list">
             <div className="list__inner">
                 <div className="list__header">
                     <h1>Advisors ({filteredData.length})</h1>
-                    <button className="button list__add-btn" onClick={() => modal.openCreate()}>
+                    <button className="button" onClick={() => modal.openCreate()}>
                         <Image src={addIcon} alt="Add Icon" />
                         Add New Advisor
                     </button>
