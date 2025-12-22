@@ -166,11 +166,30 @@
     border-radius: 6px;
     font-size: 0.875rem;
     cursor: pointer;
-    transition: all 0.2s;
+    transition: all 0.3s;
+}
+
+.modal__btn-remove--confirm {
+    background: var(--color-text-red);
+    color: white;
+    animation: expandBtnModal 0.2s ease-out;
+}
+
+@keyframes expandBtnModal {
+    from {
+        transform: scale(0.95);
+    }
+    to {
+        transform: scale(1);
+    }
 }
 
 .modal__btn-remove:hover:not(:disabled) {
     background: #fee;
+}
+
+.modal__btn-remove--confirm:hover:not(:disabled) {
+    background: #dc2626;
 }
 
 .modal__btn-remove:disabled {

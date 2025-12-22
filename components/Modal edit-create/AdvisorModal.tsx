@@ -1,6 +1,7 @@
 'use client'
 import { AdvisorFormData } from '@/hooks/useAdvisorModal'
 import Image from 'next/image'
+import { useRef, useState } from 'react'
 import userProfileIcon from '@/public/assets/user-profile.png'
 import uploadIcon from '@/public/assets/utils-upload.svg'
 import './modal.css'
@@ -26,11 +27,49 @@ export function AdvisorModal({
   isLoading = false,
   showSuccess = false
 }: AdvisorModalProps) {
+  const fileInputRef = useRef<HTMLInputElement>(null)
+  const [showRemoveConfirm, setShowRemoveConfirm] = useState(false)
+
   if (!isOpen) return null
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     onSubmit(formData)
+  }
+
+  const handleUploadClick = () => {
+    fileInputRef.current?.click()
+  }
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (file) {
+      if (!file.type.startsWith('image/')) {
+        alert('Please select an image file')
+        return
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        alert('File size must be less than 5MB')
+        return
+      }
+      const reader = new FileReader()
+      reader.onloadend = () => {
+        updateField('avatar', reader.result as string)
+      }
+      reader.readAsDataURL(file)
+    }
+  }
+
+  const handleRemoveAvatar = () => {
+    if (!showRemoveConfirm) {
+      setShowRemoveConfirm(true)
+      return
+    }
+    updateField('avatar', '')
+    if (fileInputRef.current) {
+      fileInputRef.current.value = ''
+    }
+    setShowRemoveConfirm(false)
   }
 
   const title = mode === 'create' ? 'Create New Advisor' : 'Edit Advisor Information'
@@ -75,11 +114,26 @@ export function AdvisorModal({
               />
             </div>
             <div className="modal__avatar-actions">
-              <button type="button" className="modal__btn-upload" disabled={isLoading}>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                onChange={handleFileChange}
+                style={{ display: 'none' }}
+              />
+              <button type="button" className="modal__btn-upload" onClick={handleUploadClick} disabled={isLoading}>
                 <Image src={uploadIcon} alt="Upload icon" width={16} height={16} />
                 Upload Picture
               </button>
-              <button type="button" className="modal__btn-remove" disabled={isLoading}>Remove</button>
+              <button 
+                type="button" 
+                className={`modal__btn-remove ${showRemoveConfirm ? 'modal__btn-remove--confirm' : ''}`}
+                onClick={handleRemoveAvatar} 
+                onBlur={() => setShowRemoveConfirm(false)}
+                disabled={isLoading}
+              >
+                {showRemoveConfirm ? 'Confirm?' : 'Remove'}
+              </button>
             </div>
           </div>
 
