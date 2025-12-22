@@ -9,6 +9,8 @@ import addIcon from '@/public/assets/utils-add.svg'
 import chevronIcon from '@/public/assets/utils-chevron-right.svg'
 import sortDefault from '@/public/assets/utils-sort.svg'
 import sortDown from '@/public/assets/utils-sortDown.svg'
+import editIcon from '@/public/assets/utils-edit.svg'
+import deleteIcon from '@/public/assets/utils-delete.svg'
 import '@/app/list/list.css'
 
 const ITEMS_PER_PAGE = 3
@@ -19,12 +21,15 @@ export default function List() {
     const [actualPage, setActualPage] = useState(Number(params.get('page')) || 1)
     const [inputIncome, setInput] = useState(Number(params.get('income')) || 0)
     const [isLoading, setIsLoading] = useState(false)
+    const [showSuccess, setShowSuccess] = useState(false)
+    const [showDeleteSuccess, setShowDeleteSuccess] = useState(false)
     const [itemsPerPage, setItemsPerPage] = useState(Number(params.get('perPage')) || 3)
     const [sortConfig, setSortConfig] = useState({
         key: params.get('sortKey') || null,
         direction: params.get('sortDir') || null
     })
     const [searchQuery, setSearchQuery] = useState(params.get('search') || '')
+    const [deleteConfirmId, setDeleteConfirmId] = useState(null)
     const modal = useAdvisorModal()
 
     const [state, setState] = useState({
@@ -151,9 +156,47 @@ export default function List() {
         return pages;
     }
 
-    const handleEditAdvisor = (advisor) => {
+    const handleEditAdvisor = (advisor, e) => {
+        e.preventDefault()
+        e.stopPropagation()
         modal.openEdit(advisor)
     }
+
+    const handleDeleteClick = (advisorId, e) => {
+        e.preventDefault()
+        e.stopPropagation()
+        setDeleteConfirmId(advisorId)
+    }
+
+    const handleDeleteConfirm = async (advisorId, e) => {
+        e.preventDefault()
+        e.stopPropagation()
+        try {
+            const response = await fetch(`http://localhost:3001/advisor/${advisorId}`, {
+                method: 'DELETE'
+            })
+
+            if (response.ok) {
+                setState((prevState) => ({
+                    ...prevState,
+                    data: prevState.data.filter(item => item.id !== advisorId)
+                }))
+                setDeleteConfirmId(null)
+                setShowDeleteSuccess(true)
+                setTimeout(() => setShowDeleteSuccess(false), 2000)
+            }
+        } catch (error) {
+            console.error('Error al eliminar advisor:', error)
+        }
+    }
+
+    useEffect(() => {
+        const handleClickOutside = () => setDeleteConfirmId(null)
+        if (deleteConfirmId) {
+            document.addEventListener('click', handleClickOutside)
+            return () => document.removeEventListener('click', handleClickOutside)
+        }
+    }, [deleteConfirmId])
 
     const handleSubmitModal = async (formData) => {
         setIsLoading(true)
@@ -184,11 +227,16 @@ export default function List() {
                     }))
                 }
 
-                modal.close()
+                setIsLoading(false)
+                setShowSuccess(true)
+
+                setTimeout(() => {
+                    setShowSuccess(false)
+                    modal.close()
+                }, 2000)
             }
         } catch (error) {
             console.error('Error al guardar advisor:', error)
-        } finally {
             setIsLoading(false)
         }
     }
@@ -211,7 +259,12 @@ export default function List() {
                     </button>
                 </div>
 
-                {state.status === 'loading' && <p>loading</p>}
+                {state.status === 'loading' && (
+                    <div className="list__loading">
+                        <div className="list__spinner"></div>
+                        <p>Loading.</p>
+                    </div>
+                )}
 
                 {state.status === 'success' && (
                     <div className="list__card">
@@ -282,11 +335,13 @@ export default function List() {
                                                             }
                                                         </div>
                                                     </th>
+                                                    <th className="list__table-header-cell list__table-header-cell--options" onClick={() => handleSort('income')}>
+                                                    </th>
                                                 </tr>
                                             </thead>
                                             <tbody>
                                                 {paginatedData.map((user, index) => (
-                                                    <tr key={`${user.id}-${index}`}>
+                                                    <tr key={`${user.id}-${index}`} className="list__table-row">
                                                         <td className="list__table-cell--name">
                                                             <Link href={`/list/${user.id}`} className="list__table-link">
                                                                 {user.name}
@@ -294,6 +349,28 @@ export default function List() {
                                                         </td>
                                                         <td className="list__table-cell--income">
                                                             {user.income ? Number(user.income).toLocaleString('en-US', { style: 'currency', currency: 'USD' }) : 'Not available'}
+                                                        </td>
+                                                        <td className="list__table-cell--actions">
+                                                            <div className="list__row-actions">
+                                                                <Link href={`/list/${user.id}`} className="list__details-btn">
+                                                                    See Advisor Details
+                                                                </Link>
+                                                                <button
+                                                                    onClick={(e) => handleEditAdvisor(user, e)}
+                                                                    className="list__icon-btn list__icon-btn--edit"
+                                                                    title="Edit"
+                                                                >
+                                                                    <Image src={editIcon} alt="Edit" width={16} height={16} />
+                                                                </button>
+                                                                <button
+                                                                    onClick={(e) => deleteConfirmId === user.id ? handleDeleteConfirm(user.id, e) : handleDeleteClick(user.id, e)}
+                                                                    className={`list__icon-btn list__icon-btn--delete ${deleteConfirmId === user.id ? 'list__icon-btn--delete-confirm' : ''}`}
+                                                                    title={deleteConfirmId === user.id ? "Confirm Delete" : "Delete"}
+                                                                >
+                                                                    <Image src={deleteIcon} alt="Delete" width={16} height={16} />
+                                                                    {deleteConfirmId === user.id && <span>Confirm?</span>}
+                                                                </button>
+                                                            </div>
                                                         </td>
                                                     </tr>
                                                 ))}
@@ -349,7 +426,20 @@ export default function List() {
                     onSubmit={handleSubmitModal}
                     updateField={modal.updateField}
                     isLoading={isLoading}
+                    showSuccess={showSuccess}
                 />
+
+                {showDeleteSuccess && (
+                    <div className="modal">
+                        <div className="modal__overlay"></div>
+                        <div className="modal__content modal__content--success">
+                            <div className="modal__success">
+                                <div className="modal__success-icon">✓</div>
+                                <h2 className="modal__success-title">User deleted successfully!</h2>
+                            </div>
+                        </div>
+                    </div>
+                )}
             </div>
         </div>
     )

@@ -82,6 +82,15 @@
     background-color: #F7F7F7;
 }
 
+.list__table-row {
+    position: relative;
+    transition: background-color 0.2s;
+}
+
+.list__table-row:hover {
+    background-color: #f8f9fa;
+}
+
 .list__table th,
 .list__table td {
     text-align: left;
@@ -97,22 +106,33 @@
     cursor: pointer;
 }
 
-.list__table-header-cell div{
+.list__table-header-cell div {
     display: flex;
     flex-direction: row;
     gap: 8px;
-    align-items: ce
-    ;
+    align-items: center
+}
+
+.list__table-row:hover {
+    background-color: #EBEFFD;
 }
 
 .list__table-header-cell--name,
 .list__table-cell--name {
-    width: 60%;
+    width: 50%;
+}
+
+.list__table-header-cell--options {
+    width: 0%;
 }
 
 .list__table-header-cell--income,
 .list__table-cell--income {
-    width: 40%;
+    width: 35%;
+}
+
+.list__table-cell--actions {
+    display: none;
 }
 
 .list__table-sort-icon--desc {
@@ -130,6 +150,77 @@
 
 .list__table-link:hover {
     text-decoration: underline;
+}
+
+.list__row-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.list__details-btn {
+    display: none;
+}
+
+.list__table-row:hover .list__details-btn {
+    opacity: 1;
+    visibility: visible;
+}
+
+.list__details-btn:hover {
+    background: #2563eb;
+}
+
+.list__icon-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: transparent;
+}
+
+.list__icon-btn--edit {
+    color: var(--color-blue-primary);
+}
+
+.list__icon-btn--edit:hover {
+    background: #dfe6ff;
+    border: 1px solid var(--color-blue-primary);
+}
+
+.list__icon-btn--delete {
+    color: var(--color-text-red);
+    background-color: var(--color-text-red);
+    gap: 6px;
+    transition: all 0.3s ease;
+}
+
+.list__icon-btn--delete-confirm {
+    width: auto;
+    padding: 0 12px;
+    background: #ef4444;
+    animation: expandBtn 0.2s ease-out;
+}
+
+.list__icon-btn--delete-confirm span {
+    color: white;
+    font-size: 14px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.list__icon-btn--delete:hover {
+    background: #ff4e4e;
+}
+
+.list__icon-btn--delete-confirm:hover {
+    background: #dc2626;
 }
 
 .list__table thead th {
@@ -259,8 +350,72 @@
     font-size: 1.1rem;
 }
 
+.list__loading {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 60px 20px;
+}
+
+.list__spinner {
+    width: 48px;
+    height: 48px;
+    border: 4px solid #e5e7eb;
+    border-top-color: var(--color-blue-primary);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes expandBtn {
+    from {
+        width: 32px;
+        padding: 0;
+    }
+
+    to {
+        width: auto;
+        padding: 0 12px;
+    }
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
 
 @media (min-width: 768px) {
+
+    .list__table-header-cell--options {
+        width: 15%;
+    }
+
+    .list__table-cell--actions {
+        display: table-cell;
+        width: 15%;
+        text-align: right;
+    }
+
+    .list__details-btn {
+        display: flex;
+        position: absolute;
+        z-index: 10;
+        left: 35%;
+        padding: 6px 12px;
+        background: var(--color-blue-primary);
+        color: white;
+        border: none;
+        border-radius: 6px;
+        font-size: 0.875rem;
+        cursor: pointer;
+        text-decoration: none;
+        white-space: nowrap;
+        transition: all 0.2s;
+        opacity: 0;
+        visibility: hidden;
+    }
 
     .list__card-header-title {
         display: flex;
