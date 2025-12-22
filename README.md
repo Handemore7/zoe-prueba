@@ -1,4 +1,4 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+This is a [Next.js](https://nextjs.org) project for Zoe financial app.
 
 ## Getting Started
 
@@ -16,21 +16,72 @@ bun dev
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Pages & Components
+### Homepage
+This page serves as the landing page for the Zoe financial app, providing an input to search for advisors based on the income.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### List Page
+This page displays a list of financial advisors filtered by the income provided on the homepage. In the table you can set the advisors per page and navigate through pages.
 
-## Learn More
+### Detail Card Page
+This page shows detailed information about a selected financial advisor, including options to edit or delete the advisor.
 
-To learn more about Next.js, take a look at the following resources:
+### Modal Edit Advisor
+This component allows users to edit advisor information through a modal interface. It includes form fields for personal details, income, and contact information, along with validation and submission handling.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Extra features (UX/UI)
+- Responsive design for all pages and components.
+- Search by income functionality on the List Page.
+- Loading, error and success states for data fetching and form submissions.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Test Cases for Modal Edit Advisor Component (logic)
 
-## Deploy on Vercel
+**TC-001: Open Edit Modal**
+- Action: Click "Edit Advisor" button
+- Expected: Modal opens with pre-populated data
+- Verify: All fields display correct existing values
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+**TC-002: Edit Name Fields**
+- Action: Modify First Name and Last Name inputs
+- Expected: Full name updates correctly
+- Verify: Both names concatenate properly with space
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+**TC-003: Edit Income**
+- Action: Change income value
+- Expected: Accepts only numeric input
+- Verify: Proper number format maintained
+
+**TC-004: Email Validation**
+- Action: Enter invalid email format
+- Expected: HTML5 validation prevents submission
+- Verify: Error message displays
+
+**TC-005: Required Fields**
+- Action: Clear required field and attempt save
+- Expected: Form submission blocked
+- Verify: Validation message appears
+
+**TC-006: Successful Save**
+- Action: Edit data and click "Save Changes"
+- Expected: PUT request succeeds, modal closes, data updates
+- Verify: UI reflects changes immediately
+
+**TC-007: Cancel Edit**
+- Action: Edit data and click "Go Back"
+- Expected: Modal closes without saving
+- Verify: Original data remains unchanged
+
+**TC-008: Loading State**
+- Action: Click "Save Changes"
+- Expected: Button shows "Saving...", fields disabled
+- Verify: No interaction possible during save
+
+**TC-009: ID Field Immutable**
+- Action: Attempt to edit ID field
+- Expected: Field is disabled in edit mode
+- Verify: ID value cannot be modified
+
+**TC-010: Close via Overlay**
+- Action: Click outside modal area
+- Expected: Modal closes
+- Verify: Unsaved changes are discarded
