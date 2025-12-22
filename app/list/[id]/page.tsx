@@ -18,6 +18,7 @@ export default function AdvisorDetail() {
     const [isLoading, setIsLoading] = useState(false);
     const [showSuccess, setShowSuccess] = useState(false);
     const [showDeleteSuccess, setShowDeleteSuccess] = useState(false);
+    const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
     const modal = useAdvisorModal();
 
     useEffect(() => {
@@ -37,6 +38,10 @@ export default function AdvisorDetail() {
     }
 
     const handleDeleteUser = async () => {
+        if (!showDeleteConfirm) {
+            setShowDeleteConfirm(true)
+            return
+        }
         try {
             const response = await fetch(`http://localhost:3001/advisor/${userData.id}`, {
                 method: 'DELETE'
@@ -53,6 +58,14 @@ export default function AdvisorDetail() {
             console.error('Error al eliminar advisor:', error)
         }
     }
+
+    useEffect(() => {
+        const handleClickOutside = () => setShowDeleteConfirm(false)
+        if (showDeleteConfirm) {
+            document.addEventListener('click', handleClickOutside)
+            return () => document.removeEventListener('click', handleClickOutside)
+        }
+    }, [showDeleteConfirm])
 
     const handleSubmitEdit = async (formData) => {
         setIsLoading(true)
@@ -116,9 +129,12 @@ export default function AdvisorDetail() {
                         </div>
                     </div>
                     <div className="card__actions">
-                        <button onClick={handleDeleteUser} className="button button--delete">
+                        <button 
+                            onClick={handleDeleteUser} 
+                            className={`button button--delete ${showDeleteConfirm ? 'button--delete-confirm' : ''}`}
+                        >
                             <Image src={trashIcon} alt="Trash icon" width={16} height={16} />
-                            Delete
+                            {showDeleteConfirm ? 'Confirm?' : 'Delete'}
                         </button>
                         <button onClick={handleEditUser} className="button button--edit">
                             <Image src={editIcon} alt="Edit icon" width={16} height={16} />

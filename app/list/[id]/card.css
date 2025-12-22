@@ -90,10 +90,30 @@
     background: var(--color-text-red);
     color: white;
     border: none;
+    gap: 6px;
+    transition: all 0.3s ease;
+}
+
+.button--delete-confirm {
+    background: #ef4444;
+    animation: expandBtnCard 0.2s ease-out;
+}
+
+@keyframes expandBtnCard {
+    from {
+        transform: scale(0.95);
+    }
+    to {
+        transform: scale(1);
+    }
 }
 
 .button--delete:hover {
     background: #f54646;
+}
+
+.button--delete-confirm:hover {
+    background: #dc2626;
 }
 
 .button--edit {
