@@ -13,6 +13,7 @@ interface AdvisorModalProps {
   onSubmit: (data: AdvisorFormData) => void
   updateField: (field: keyof AdvisorFormData, value: any) => void
   isLoading?: boolean
+  showSuccess?: boolean
 }
 
 export function AdvisorModal({
@@ -22,7 +23,8 @@ export function AdvisorModal({
   onClose,
   onSubmit,
   updateField,
-  isLoading = false
+  isLoading = false,
+  showSuccess = false
 }: AdvisorModalProps) {
   if (!isOpen) return null
 
@@ -33,10 +35,31 @@ export function AdvisorModal({
 
   const title = mode === 'create' ? 'Create New Advisor' : 'Edit Advisor Information'
 
+  if (showSuccess) {
+    return (
+      <div className="modal">
+        <div className="modal__overlay"></div>
+        <div className="modal__content modal__content--success">
+          <div className="modal__success">
+            <div className="modal__success-icon">✓</div>
+            <h2 className="modal__success-title">
+              User {mode === 'create' ? 'created' : 'edited'} successfully!
+            </h2>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div className="modal">
-      <div className="modal__overlay" onClick={onClose}></div>
+      <div className="modal__overlay" onClick={!isLoading ? onClose : undefined}></div>
       <div className="modal__content">
+        {isLoading && (
+          <div className="modal__loading-overlay">
+            <div className="modal__spinner"></div>
+          </div>
+        )}
         <div className="modal__header">
           <h2 className="modal__title">{title}</h2>
         </div>
@@ -52,11 +75,11 @@ export function AdvisorModal({
               />
             </div>
             <div className="modal__avatar-actions">
-              <button type="button" className="modal__btn-upload">
+              <button type="button" className="modal__btn-upload" disabled={isLoading}>
                 <Image src={uploadIcon} alt="Upload icon" width={16} height={16} />
                 Upload Picture
               </button>
-              <button type="button" className="modal__btn-remove">Remove</button>
+              <button type="button" className="modal__btn-remove" disabled={isLoading}>Remove</button>
             </div>
           </div>
 

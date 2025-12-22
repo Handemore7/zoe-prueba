@@ -31,8 +31,12 @@ This component allows users to edit advisor information through a modal interfac
 
 ## Extra features (UX/UI)
 - Responsive design for all pages and components.
-- Search by income functionality on the List Page.
+- Search by income and name functionality on the List Page.
 - Loading, error and success states for data fetching and form submissions.
+- Confirmation after deleting, editing or creating an advisor.
+- Loading spinner while fetching data on the List Page.
+- Option to set how many advisors to show per page on the List Page.
+- In homepage, the user can use the Enter key to submit the income form.
 
 ## Test Cases for Modal Edit Advisor Component (logic)
 

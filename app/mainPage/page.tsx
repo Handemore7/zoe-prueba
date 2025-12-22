@@ -46,6 +46,12 @@ export default function HomePage() {
     }
   }
 
+  const handleKeyPress = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter') {
+      handleSearch()
+    }
+  }
+
   return (
     <main className="page">
       <div className="homepage">
@@ -62,6 +68,7 @@ export default function HomePage() {
             type="text"
             value={formatNumber(inputSearch)}
             onChange={(e) => validateInput(e)}
+            onKeyPress={handleKeyPress}
           />
           <div>
             {
