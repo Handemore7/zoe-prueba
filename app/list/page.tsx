@@ -84,12 +84,24 @@ export default function List() {
 
         if (sortConfig.key) {
             filtered.sort((a, b) => {
-                const aValue = sortConfig.key === 'name' ? a.name.toLowerCase() : a.income;
-                const bValue = sortConfig.key === 'name' ? b.name.toLowerCase() : b.income;
-
-                if (aValue < bValue) return sortConfig.direction === 'asc' ? -1 : 1;
-                if (aValue > bValue) return sortConfig.direction === 'asc' ? 1 : -1;
-                return 0;
+                if (sortConfig.key === 'name') {
+                    const aValue = a.name.toLowerCase();
+                    const bValue = b.name.toLowerCase();
+                    if (aValue < bValue) return sortConfig.direction === 'asc' ? -1 : 1;
+                    if (aValue > bValue) return sortConfig.direction === 'asc' ? 1 : -1;
+                    return 0;
+                } else {
+                    const aIncome = a.income ?? null;
+                    const bIncome = b.income ?? null;
+                    
+                    if (aIncome === null && bIncome === null) return 0;
+                    if (aIncome === null) return 1;
+                    if (bIncome === null) return -1;
+                    
+                    if (aIncome < bIncome) return sortConfig.direction === 'asc' ? -1 : 1;
+                    if (aIncome > bIncome) return sortConfig.direction === 'asc' ? 1 : -1;
+                    return 0;
+                }
             });
         }
 

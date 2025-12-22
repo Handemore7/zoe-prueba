@@ -111,11 +111,11 @@ export default function AdvisorDetail() {
                             />
                         </div>
                         <div className="card__title">
-                            <h1 className="card__name">{userData.name}</h1>
+                            <h1 className="card__name">{userData.name || 'N/A'}</h1>
                             <div className="card__meta">
                                 <span className="card__location">
                                     <Image src={locationIcon} alt="Location icon" width={16} height={16} />
-                                    {userData.address}
+                                    {userData.address || 'N/A'}
                                 </span>
                                 {
                                     userData.company && (
@@ -146,19 +146,19 @@ export default function AdvisorDetail() {
                 <div className="card__body">
                     <div className="card__row">
                         <span className="card__label">ID Number</span>
-                        <span className="card__value">{userData.id}</span>
+                        <span className="card__value">{userData.id || 'N/A'}</span>
                     </div>
                     <div className="card__row">
                         <span className="card__label">Income</span>
-                        <span className="card__value">${userData.income.toLocaleString('en-US')}</span>
+                        <span className="card__value">{userData.income ? `$${userData.income.toLocaleString('en-US')}` : 'Not available'}</span>
                     </div>
                     <div className="card__row">
                         <span className="card__label">Email</span>
-                        <span className="card__value">{userData.email}</span>
+                        <span className="card__value">{userData.email || 'N/A'}</span>
                     </div>
                     <div className="card__row">
                         <span className="card__label">Phone</span>
-                        <span className="card__value">{userData.phone}</span>
+                        <span className="card__value">{userData.phone || 'N/A'}</span>
                     </div>
                 </div>
             </div>
