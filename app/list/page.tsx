@@ -94,9 +94,9 @@ export default function List() {
                     const aIncome = a.income ?? null;
                     const bIncome = b.income ?? null;
                     
-                    if (aIncome === null && bIncome === null) return 0;
-                    if (aIncome === null) return 1;
-                    if (bIncome === null) return -1;
+                    if ((aIncome === null || aIncome === 0) && (bIncome === null || bIncome === 0)) return 0;
+                    if (aIncome === null || aIncome === 0) return 1;
+                    if (bIncome === null || bIncome === 0) return -1;
                     
                     if (aIncome < bIncome) return sortConfig.direction === 'asc' ? -1 : 1;
                     if (aIncome > bIncome) return sortConfig.direction === 'asc' ? 1 : -1;
