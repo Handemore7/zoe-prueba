@@ -1,7 +1,7 @@
 'use client'
 import { AdvisorFormData } from '@/hooks/useAdvisorModal'
 import Image from 'next/image'
-import { useRef, useState } from 'react'
+import { useRef, useState, useEffect } from 'react'
 import userProfileIcon from '@/public/assets/user-profile.png'
 import uploadIcon from '@/public/assets/utils-upload.svg'
 import './modal.css'
@@ -29,6 +29,19 @@ export function AdvisorModal({
 }: AdvisorModalProps) {
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [showRemoveConfirm, setShowRemoveConfirm] = useState(false)
+
+  useEffect(() => {
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !isLoading) {
+        onClose()
+      }
+    }
+
+    if (isOpen) {
+      document.addEventListener('keydown', handleEscape)
+      return () => document.removeEventListener('keydown', handleEscape)
+    }
+  }, [isOpen, isLoading, onClose])
 
   if (!isOpen) return null
 
@@ -101,6 +114,7 @@ export function AdvisorModal({
         )}
         <div className="modal__header">
           <h2 className="modal__title">{title}</h2>
+          <button className='modal__btn-close' onClick={onClose}>X</button>
         </div>
 
         <form onSubmit={handleSubmit} className="modal__form">

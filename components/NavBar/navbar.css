@@ -12,6 +12,20 @@
     height: var(--nav-height);
     display: flex;
     align-items: center;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.site-nav__advisors {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--color-text-gray);
+}
+
+.site-nav__advisors:hover {
+    cursor: pointer;
+    text-decoration: underline;
 }
 
 .site-nav__brand__logo {

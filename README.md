@@ -37,6 +37,7 @@ This component allows users to edit advisor information through a modal interfac
 - Loading spinner while fetching data on the List Page.
 - Option to set how many advisors to show per page on the List Page.
 - In homepage, the user can use the Enter key to submit the income form.
+- In Modal, the user can use the ESC key to close the modal.
 
 ## Test Cases for Modal Edit Advisor Component (logic)
 

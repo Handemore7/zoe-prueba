@@ -16,9 +16,12 @@ export default function Navbar() {
       <div className="site-nav__inner">
         <div className="site-nav__brand">
           <Link href="/">
-            <Image src={zoeLogo} alt="Zoe Logo" className="site-nav__brand__logo"/>
+            <Image src={zoeLogo} alt="Zoe Logo" className="site-nav__brand__logo" />
           </Link>
         </div>
+        <Link href="/list">
+          <p className="site-nav__advisors" >ADVISORS</p>
+        </Link>
       </div>
     </nav>
   )
