@@ -240,69 +240,75 @@ export default function List() {
                         </div>
 
                         <div className="list__table-wrap">
-                            <table className="list__table">
-                                <thead>
-                                    <tr className="list__table-header">
-                                        <th className="list__table-header-cell list__table-header-cell--name" onClick={() => handleSort('name')}>
-                                            Advisor Name {sortConfig.key === 'name' && (sortConfig.direction === 'asc' ? '↑' : '↓')}
-                                        </th>
-                                        <th className="list__table-header-cell list__table-header-cell--income" onClick={() => handleSort('income')}>
-                                            Income {sortConfig.key === 'income' && (sortConfig.direction === 'asc' ? '↑' : '↓')}
-                                        </th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {paginatedData.map((user, index) => (
-                                        <tr key={`${user.id}-${index}`}>
-                                            <td className="list__table-cell--name">
-                                                <Link href={`/list/${user.id}`} className="list__table-link">
-                                                    {user.name}
-                                                </Link>
-                                            </td>
-                                            <td className="list__table-cell--income">
-                                                {user.income ? Number(user.income).toLocaleString('en-US', { style: 'currency', currency: 'USD' }) : 'Not available'}
-                                            </td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
-                        </div>
-
-                        <div className="list__footer">
-                            <div className="list__pagination">
-                                <button className="list__page-btn list__page-btn--prev" onClick={handlePrevPage} disabled={actualPage === 1}>
-                                    <Image src={chevronIcon} alt="chevron nav for previous page" />
-                                </button>
-                                {getPageNumbers().map((page, index) => (
-                                    page === '...' ? (
-                                        <span key={`ellipsis-${index}`} className="list__ellipsis">...</span>
-                                    ) : (
-                                        <button
-                                            key={page}
-                                            className={`list__page-btn ${actualPage === page ? 'list__page-btn--active' : ''}`}
-                                            onClick={() => setActualPage(page)}
-                                        >
-                                            {page}
-                                        </button>
-                                    )
-                                ))}
-                                <button className="list__page-btn list__page-btn--next" onClick={handleNextPage} disabled={actualPage === totalPages}>
-                                    <Image src={chevronIcon} alt="chevron nav for previous page" />
-                                </button>
-                            </div>
-                            <div className="list__quantity">{filteredData.length} of {state.data.length} Advisors</div>
-                            <div className="list__itemsPerPage">
-                                <p>Advisors per page:</p>
-                                <select
-                                    className="list__itemsPerPage-select"
-                                    value={itemsPerPage}
-                                    onChange={handleItemsPerPageChange}
-                                >
-                                    <option value={3}>3</option>
-                                    <option value={5}>5</option>
-                                    <option value={10}>10</option>
-                                </select>
-                            </div>
+                            {
+                                filteredData.length === 0 ? (
+                                    <p className="list__error">No available Advisors based on the provided information. Please try a different income value.</p>
+                                ) :
+                                    <>
+                                        <table className="list__table">
+                                            <thead>
+                                                <tr className="list__table-header">
+                                                    <th className="list__table-header-cell list__table-header-cell--name" onClick={() => handleSort('name')}>
+                                                        Advisor Name {sortConfig.key === 'name' && (sortConfig.direction === 'asc' ? '↑' : '↓')}
+                                                    </th>
+                                                    <th className="list__table-header-cell list__table-header-cell--income" onClick={() => handleSort('income')}>
+                                                        Income {sortConfig.key === 'income' && (sortConfig.direction === 'asc' ? '↑' : '↓')}
+                                                    </th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {paginatedData.map((user, index) => (
+                                                    <tr key={`${user.id}-${index}`}>
+                                                        <td className="list__table-cell--name">
+                                                            <Link href={`/list/${user.id}`} className="list__table-link">
+                                                                {user.name}
+                                                            </Link>
+                                                        </td>
+                                                        <td className="list__table-cell--income">
+                                                            {user.income ? Number(user.income).toLocaleString('en-US', { style: 'currency', currency: 'USD' }) : 'Not available'}
+                                                        </td>
+                                                    </tr>
+                                                ))}
+                                            </tbody>
+                                        </table>
+                                        <div className="list__footer">
+                                            <div className="list__pagination">
+                                                <button className="list__page-btn list__page-btn--prev" onClick={handlePrevPage} disabled={actualPage === 1}>
+                                                    <Image src={chevronIcon} alt="chevron nav for previous page" />
+                                                </button>
+                                                {getPageNumbers().map((page, index) => (
+                                                    page === '...' ? (
+                                                        <span key={`ellipsis-${index}`} className="list__ellipsis">...</span>
+                                                    ) : (
+                                                        <button
+                                                            key={page}
+                                                            className={`list__page-btn ${actualPage === page ? 'list__page-btn--active' : ''}`}
+                                                            onClick={() => setActualPage(page)}
+                                                        >
+                                                            {page}
+                                                        </button>
+                                                    )
+                                                ))}
+                                                <button className="list__page-btn list__page-btn--next" onClick={handleNextPage} disabled={actualPage === totalPages}>
+                                                    <Image src={chevronIcon} alt="chevron nav for previous page" />
+                                                </button>
+                                            </div>
+                                            <div className="list__quantity">{paginatedData.length} of {state.data.length} Advisors</div>
+                                            <div className="list__itemsPerPage">
+                                                <p>Advisors per page:</p>
+                                                <select
+                                                    className="list__itemsPerPage-select"
+                                                    value={itemsPerPage}
+                                                    onChange={handleItemsPerPageChange}
+                                                >
+                                                    <option value={3}>3</option>
+                                                    <option value={5}>5</option>
+                                                    <option value={10}>10</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </>
+                            }
                         </div>
                     </div>
                 )}

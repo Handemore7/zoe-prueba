@@ -239,6 +239,13 @@
     margin-left: 8px;
 }
 
+.list__error {
+    padding: 20px;
+    text-align: center;
+    color: red;
+    font-size: 1.1rem;
+}
+
 
 @media (min-width: 768px) {
 
