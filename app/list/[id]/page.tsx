@@ -6,7 +6,6 @@ import { AdvisorModal } from "@/components/Modal edit-create/AdvisorModal"
 import Image from "next/image"
 import userProfileIcon from '@/public/assets/user-profile.png'
 import locationIcon from "@/public/assets/utils-location.svg"
-import portfolioIcon from "@/public/assets/utils-portfolio.svg"
 import trashIcon from "@/public/assets/utils-delete.svg"
 import editIcon from "@/public/assets/utils-edit.svg"
 import '@/app/list/[id]/card.css'
@@ -117,14 +116,6 @@ export default function AdvisorDetail() {
                                     <Image src={locationIcon} alt="Location icon" width={16} height={16} />
                                     {userData.address || 'N/A'}
                                 </span>
-                                {
-                                    userData.company && (
-                                        <span className="card__portfolio">
-                                            <Image src={portfolioIcon} alt="Portfolio icon" width={16} height={16} />
-                                            {userData.company}
-                                        </span>
-                                    )
-                                }
                             </div>
                         </div>
                     </div>

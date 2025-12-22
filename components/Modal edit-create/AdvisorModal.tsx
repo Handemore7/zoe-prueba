@@ -185,32 +185,6 @@ export function AdvisorModal({
 
           <div className="modal__row">
             <div className="modal__field">
-              <label className="modal__label">ID Number</label>
-              <input
-                type="text"
-                value={formData.id || ''}
-                onChange={(e) => updateField('id', e.target.value)}
-                className="modal__input"
-                disabled={mode === 'edit' || isLoading}
-              />
-            </div>
-
-            <div className="modal__field">
-              <label className="modal__label">Income</label>
-              <input
-                type="number"
-                value={formData.income}
-                onChange={(e) => updateField('income', Number(e.target.value))}
-                className="modal__input"
-                required
-                disabled={isLoading}
-                placeholder="$"
-              />
-            </div>
-          </div>
-
-          <div className="modal__row">
-            <div className="modal__field">
               <label className="modal__label">Email</label>
               <input
                 type="email"
@@ -235,16 +209,31 @@ export function AdvisorModal({
             </div>
           </div>
 
-          <div className="modal__field modal__field--full">
-            <label className="modal__label">Address</label>
-            <input
-              type="text"
-              value={formData.address}
-              onChange={(e) => updateField('address', e.target.value)}
-              className="modal__input"
-              required
-              disabled={isLoading}
-            />
+          <div className="modal__row">
+            <div className="modal__field">
+              <label className="modal__label">Address</label>
+              <input
+                type="text"
+                value={formData.address}
+                onChange={(e) => updateField('address', e.target.value)}
+                className="modal__input"
+                required
+                disabled={isLoading}
+              />
+            </div>
+
+            <div className="modal__field">
+              <label className="modal__label">Income</label>
+              <input
+                type="number"
+                value={formData.income}
+                onChange={(e) => updateField('income', Number(e.target.value))}
+                className="modal__input"
+                required
+                disabled={isLoading}
+                placeholder="$"
+              />
+            </div>
           </div>
 
           <div className="modal__footer">
