@@ -16,6 +16,8 @@ export default function AdvisorDetail() {
     const router = useRouter();
     const [userData, setUserData] = useState(null);
     const [isLoading, setIsLoading] = useState(false);
+    const [showSuccess, setShowSuccess] = useState(false);
+    const [showDeleteSuccess, setShowDeleteSuccess] = useState(false);
     const modal = useAdvisorModal();
 
     useEffect(() => {
@@ -41,7 +43,11 @@ export default function AdvisorDetail() {
             })
 
             if (response.ok) {
-                router.push(`/`)
+                setShowDeleteSuccess(true)
+                
+                setTimeout(() => {
+                    router.push('/list')
+                }, 2000)
             }
         } catch (error) {
             console.error('Error al eliminar advisor:', error)
@@ -60,11 +66,16 @@ export default function AdvisorDetail() {
             if (response.ok) {
                 const updatedData = await response.json()
                 setUserData(updatedData)
-                modal.close()
+                setIsLoading(false)
+                setShowSuccess(true)
+                
+                setTimeout(() => {
+                    setShowSuccess(false)
+                    modal.close()
+                }, 2000)
             }
         } catch (error) {
             console.error('Error al actualizar advisor:', error)
-        } finally {
             setIsLoading(false)
         }
     }
@@ -144,7 +155,20 @@ export default function AdvisorDetail() {
                 onSubmit={handleSubmitEdit}
                 updateField={modal.updateField}
                 isLoading={isLoading}
+                showSuccess={showSuccess}
             />
+
+            {showDeleteSuccess && (
+                <div className="modal">
+                    <div className="modal__overlay"></div>
+                    <div className="modal__content modal__content--success">
+                        <div className="modal__success">
+                            <div className="modal__success-icon">✓</div>
+                            <h2 className="modal__success-title">User deleted successfully!</h2>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     )
 }
